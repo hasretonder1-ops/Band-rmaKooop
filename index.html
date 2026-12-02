@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>S.S. Bandırma Motorlu Taşıyıcılar Kooperatifi — Sefer & Sıra Sistemi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .nav-item.active {
+      background-color: #1e293b;
+      color: #38bdf8;
+      border-left: 3px solid #38bdf8;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    .bottom-nav-item.active { color: #0284c7; }
+    .bottom-nav-item.active .bnav-pill { background-color: #e0f2fe; color: #0284c7; }
+    body.phone-preview {
+      background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+      padding: 1.25rem 0.75rem;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    body.phone-preview #appShell {
+      max-width: 420px;
+      width: 100%;
+      height: 820px;
+      max-height: 92vh;
+      border-radius: 2.25rem;
+      border: 8px solid #0f172a;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+      background: #f8fafc;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    body.phone-preview #sidebar { display: none !important; }
+    body.phone-preview #mobileTopHeader { display: flex !important; }
+    body.phone-preview #mainContent {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1rem 5.5rem 1rem;
+    }
+    body.phone-preview #mobileBottomNav { display: flex !important; position: absolute; bottom: 0; left: 0; right: 0; }
+    body.phone-preview .desktop-table-wrap { display: none; }
+    body.phone-preview .mobile-cards-wrap { display: grid; }
+    body.phone-preview #mainContent .grid { grid-template-columns: minmax(0, 1fr) !important; }
+    body.phone-preview #mainContent .lg\:col-span-2 { grid-column: span 1 / span 1 !important; }
+    body.phone-preview #mainContent .sm\:flex-row { flex-direction: column !important; align-items: stretch !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col lg:flex-row">
+
+  <div id="appShell" class="w-full flex flex-col lg:flex-row min-h-screen">
+  <!-- Mobile Top Header -->
+  <header id="mobileTopHeader" class="lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400">
+        <i data-lucide="truck" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">S.S. Bandırma Mot. Taş. Koop.</h1>
+        <p class="text-[11px] text-slate-400">Sefer &amp; Sıra Yönetim Sistemi</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button id="openInstallModalBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-300 text-[11px] font-semibold flex items-center gap-1">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span>Ana Ekrana Ekle</span>
+      </button>
+      <button id="mobileMenuBtn" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200" aria-label="Menüyü Aç">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="hidden lg:flex flex-col w-full lg:w-64 bg-slate-900 text-slate-200 lg:min-h-screen shrink-0 z-20">
+    <div class="hidden lg:flex items-center gap-3 px-5 py-5 border-b border-slate-800">
+      <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
+        <i data-lucide="truck" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <div class="font-bold text-sm text-white leading-snug">S.S. Bandırma Motorlu</div>
+        <div class="text-xs text-sky-400 font-medium">Taşıyıcılar Kooperatifi</div>
+      </div>
+    </div>
+
+    <nav class="flex-1 py-4 px-3 space-y-1">
+      <button data-view="driver" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-slate-800 text-left">
+        <i data-lucide="radio" class="w-4 h-4 shrink-0 text-emerald-400"></i>
+        <span>Sıra Kimde? (Tek Tık)</span>
+      </button>
+      <button data-view="dashboard" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-slate-800 text-left">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+        <span>Genel Bakış</span>
+      </button>
+      <button data-view="queue" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-slate-800 text-left">
+        <i data-lucide="list-ordered" class="w-4 h-4 shrink-0"></i>
+        <span>Araç Sırası &amp; Filo</span>
+      </button>
+      <button data-view="loads" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-slate-800 text-left">
+        <i data-lucide="package-check" class="w-4 h-4 shrink-0"></i>
+        <span>Yük &amp; Sefer Takibi</span>
+      </button>
+      <button data-view="members" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-slate-800 text-left">
+        <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+        <span>Ortaklar &amp; Aidat</span>
+      </button>
+      <button data-view="calculator" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-slate-800 text-left">
+        <i data-lucide="calculator" class="w-4 h-4 shrink-0"></i>
+        <span>Navlun Hesaplayıcı</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800 space-y-3">
+      <div class="bg-slate-800/70 rounded-xl p-3 text-xs">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span>Merkez Garaj</span>
+          <span class="inline-flex items-center gap-1 text-emerald-400 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Aktif
+          </span>
+        </div>
+        <div class="text-slate-200 font-medium">Bandırma İtfaiye Yanı</div>
+        <div class="text-sky-300 text-[11px] mt-0.5">Yetkili: Hasret Önder</div>
+        <a href="tel:+905309771191" class="inline-flex items-center gap-1 text-emerald-400 hover:underline text-[11px] mt-0.5">
+          <i data-lucide="phone" class="w-3 h-3"></i> 0530 977 11 91
+        </a>
+        <div class="text-slate-400 mt-1" id="clockDisplay">--:--</div>
+      </div>
+      <button id="clearAllDataBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/50 text-xs text-rose-200 transition">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        <span>Boş Filo ile Başla</span>
+      </button>
+      <button id="resetDemoBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <span>Örnek Verileri Sıfırla</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 space-y-5">
+
+    <!-- Top Action Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 id="pageTitle" class="text-xl sm:text-2xl font-bold text-slate-900">Genel Bakış</h2>
+        <p id="pageSubtitle" class="text-sm text-slate-500">Bandırma Limanı ve Marmara hattı sal dorse operasyon özeti</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggleFrameBtn" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-semibold shadow-xs transition">
+          <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+          <span id="toggleFrameLabel">Telefon Önizleme</span>
+        </button>
+        <div class="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs font-semibold">
+          <button id="roleDriverBtn" class="px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900">Şoför Ekranı</button>
+          <button id="roleAdminBtn" class="px-3 py-1.5 rounded-lg transition bg-white text-slate-900 shadow-xs">Yönetim</button>
+        </div>
+        <button id="openSyncModalBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold shadow-xs transition">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="syncLabel">Yerel Mod</span>
+        </button>
+        <button id="openDriverLinkModalBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>Şoföre Link Gönder</span>
+        </button>
+        <button id="quickTurnBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <i data-lucide="radio" class="w-4 h-4"></i>
+          <span id="quickTurnLabel">Sıra #1: --</span>
+        </button>
+        <button id="openNewLoadModalBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Yeni Yük Kaydı</span>
+        </button>
+        <button id="openNewVehicleModalBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-sm font-semibold shadow-sm transition">
+          <i data-lucide="truck" class="w-4 h-4"></i>
+          <span>Araç / Ortak Ekle</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 0: ŞOFÖR & TEK TIKLA SIRA KİMDE? -->
+    <section id="view-driver" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- #1 Spotlight -->
+        <div class="lg:col-span-2 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950 text-white rounded-2xl p-6 shadow-md border border-slate-800 flex flex-col justify-between space-y-5" id="driverSpotlightCard"></div>
+
+        <!-- #2 & #3 Next Up -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+              <span>Hazırlanacak Sıradaki Araçlar</span>
+            </h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">2. &amp; 3. Sıra</span>
+          </div>
+          <div id="driverNextUpList" class="space-y-3 flex-1"></div>
+          <button id="copyQueueWhatsappBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>Sıra Listesini WhatsApp İçin Kopyala</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ben Kaçıncı Sıradayım? Hızlı Plaka Sorgu -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-slate-900">Ben Kaçıncı Sıradayım? (Hızlı Plaka / Şoför Sorgu)</h3>
+            <p class="text-xs text-slate-500">Plakanızın son rakamlarını yazın veya aşağıdan aracınıza dokunun.</p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="driverQuickSearch" type="text" placeholder="Örn: 409 veya Mustafa..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+        <div id="driverPlateChips" class="flex flex-wrap gap-2"></div>
+        <div id="driverLookupResult" class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700"></div>
+      </div>
+
+      <!-- Kooperatif İletişim Kartı -->
+      <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div>
+          <div class="font-bold text-white text-sm">S.S. Bandırma Motorlu Taşıyıcılar Kooperatifi</div>
+          <div class="text-slate-400 mt-0.5">Adres: Bandırma İtfaiye Yanı • Yetkili: Hasret Önder</div>
+        </div>
+        <a href="tel:+905309771191" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition shrink-0">
+          <i data-lucide="phone" class="w-4 h-4"></i>
+          <span>Kooperatifi Ara (0530 977 11 91)</span>
+        </a>
+      </div>
+
+      <!-- Canlı Sıra Panosu -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">Canlı Garaj Sıra Panosu</h3>
+          <span class="text-xs text-slate-500" id="liveBoardCount">0 araç sırada</span>
+        </div>
+        <div id="driverLiveBoard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="kpiGrid"></div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900">Aylık Taşınan Tonaj &amp; Sefer Sayısı</h3>
+              <p class="text-xs text-slate-500">Son 6 aylık kooperatif sal dorse performansı</p>
+            </div>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-sky-50 text-sky-700">2026</span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="tonnageChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-4">
+            <h3 class="font-bold text-slate-900">Yük Tipi Dağılımı</h3>
+            <p class="text-xs text-slate-500">Sal dorse yük kategorileri</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="cargoTypeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Next in Queue + Active Trips -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-sky-600"></i>
+              <span>Sıradaki İlk 5 Araç</span>
+            </h3>
+            <button onclick="switchView('queue')" class="text-xs font-semibold text-sky-600 hover:text-sky-700">Tüm Sırayı Gör →</button>
+          </div>
+          <div id="dashboardQueueList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="navigation" class="w-4 h-4 text-emerald-600"></i>
+              <span>Aktif &amp; Bekleyen Yükler</span>
+            </h3>
+            <button onclick="switchView('loads')" class="text-xs font-semibold text-sky-600 hover:text-sky-700">Yük Paneline Git →</button>
+          </div>
+          <div id="dashboardLoadsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ARAÇ SIRASI & FİLO -->
+    <section id="view-queue" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-qfilter="Tümü" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">Tümü</button>
+          <button data-qfilter="Sırada" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Sırada</button>
+          <button data-qfilter="Yolda" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Yolda</button>
+          <button data-qfilter="Bakımda" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Bakımda</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="trailerTypeFilter" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-700">
+            <option value="Tümü">Tüm Sal Dorse Tipleri</option>
+            <option value="13.60 Açık Sal">13.60 Açık Sal</option>
+            <option value="Konteyner Kilitli Sal">Konteyner Kilitli Sal</option>
+            <option value="Havuzlu / Rulo Sac Sal">Havuzlu / Rulo Sac Sal</option>
+            <option value="Uzamalı Sal Dorse">Uzamalı Sal Dorse</option>
+          </select>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="queueSearch" type="text" placeholder="Plaka veya şoför ara..." class="pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+      </div>
+
+      <div id="queueMobileCards" class="mobile-cards-wrap grid md:hidden grid-cols-1 gap-3"></div>
+      <div class="desktop-table-wrap bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                <th class="py-3 px-4">Sıra</th>
+                <th class="py-3 px-4">Çekici / Dorse Plaka</th>
+                <th class="py-3 px-4">Şoför / Ortak</th>
+                <th class="py-3 px-4">Sal Dorse Tipi</th>
+                <th class="py-3 px-4">Kapasite</th>
+                <th class="py-3 px-4">Durum</th>
+                <th class="py-3 px-4">Son Sefer</th>
+                <th class="py-3 px-4 text-right">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="queueTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: YÜK & SEFER TAKİBİ -->
+    <section id="view-loads" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-lfilter="Tümü" class="lfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">Tümü</button>
+          <button data-lfilter="Bekliyor" class="lfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Araç Bekleyen</button>
+          <button data-lfilter="Yolda" class="lfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Yolda / Yüklemede</button>
+          <button data-lfilter="Teslim Edildi" class="lfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Teslim Edildi</button>
+        </div>
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="loadSearch" type="text" placeholder="Firma, güzergah veya yük ara..." class="pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      </div>
+
+      <div id="loadsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW 4: ORTAKLAR & AİDAT -->
+    <section id="view-members" class="hidden space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="memberSummaryCards"></div>
+
+      <div id="membersMobileCards" class="mobile-cards-wrap grid md:hidden grid-cols-1 gap-3"></div>
+      <div class="desktop-table-wrap bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900">Kooperatif Ortakları &amp; Aidat / Hak Ediş Durumu</h3>
+            <p class="text-xs text-slate-500">Aralık 2026 dönemi kooperatif aidat ve sefer gelir özeti</p>
+          </div>
+          <input id="memberSearch" type="text" placeholder="Ortak veya plaka ara..." class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                <th class="py-3 px-4">Ortak Adı</th>
+                <th class="py-3 px-4">Telefon</th>
+                <th class="py-3 px-4">Plaka</th>
+                <th class="py-3 px-4">Aylık Sefer</th>
+                <th class="py-3 px-4">Toplam Navlun</th>
+                <th class="py-3 px-4">Aidat (2.500 ₺)</th>
+                <th class="py-3 px-4 text-right">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: NAVLUN HESAPLAYICI -->
+    <section id="view-calculator" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h3 class="font-bold text-lg text-slate-900">Sefer Maliyet &amp; Net Kâr Hesaplayıcı</h3>
+          <p class="text-xs text-slate-500">Bandırma çıkışlı sal dorse seferleri için tahmini mazot, geçiş ücreti ve kooperatif kesintisi hesabı.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Mesafe (km - Gidiş/Dönüş)</label>
+              <input id="calcKm" type="number" value="480" min="1" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Yük Tonajı (Ton)</label>
+              <input id="calcTon" type="number" value="25" min="1" max="45" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Anlaşılan Navlun (₺)</label>
+              <input id="calcFreight" type="number" value="28500" min="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Motorin Litre Fiyatı (₺)</label>
+              <input id="calcFuelPrice" type="number" step="0.1" value="44.5" min="1" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ort. Yakıt Tüketimi (L / 100 km)</label>
+              <input id="calcConsumption" type="number" step="0.5" value="34" min="10" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Otoyol / Köprü / Feribot (₺)</label>
+              <input id="calcToll" type="number" value="2400" min="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kooperatif Komisyonu (%)</label>
+              <input id="calcComm" type="number" step="0.5" value="6" min="0" max="25" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Şoför Harcırah / Masraf (₺)</label>
+              <input id="calcDriverCost" type="number" value="1500" min="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-2">
+            <button data-preset="bursa" class="preset-route-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">Bandırma → Bursa (220 km G/D)</button>
+            <button data-preset="gebze" class="preset-route-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">Bandırma → Gebze (480 km G/D)</button>
+            <button data-preset="izmir" class="preset-route-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">Bandırma → Aliağa/İzmir (540 km G/D)</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-6">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-sky-400 font-semibold">Hesaplama Özeti</div>
+            <h3 class="text-2xl font-bold mt-1" id="calcNetProfit">0 ₺</h3>
+            <p class="text-xs text-slate-400">Tahmini Net Sefer Kârı</p>
+          </div>
+
+          <div class="space-y-3 text-sm border-t border-slate-800 pt-4">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Toplam Yakıt Maliyeti</span>
+              <span class="font-semibold text-amber-400" id="calcFuelCostOut">0 ₺</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Kooperatif Kesintisi</span>
+              <span class="font-semibold text-slate-200" id="calcCommOut">0 ₺</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Geçiş &amp; Harcırah</span>
+              <span class="font-semibold text-slate-200" id="calcOtherOut">0 ₺</span>
+            </div>
+            <div class="flex justify-between border-t border-slate-800 pt-3">
+              <span class="text-slate-400">Toplam Gider</span>
+              <span class="font-bold text-rose-400" id="calcTotalExpenseOut">0 ₺</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 bg-slate-800/70 rounded-xl p-4">
+            <div>
+              <div class="text-xs text-slate-400">Km Başı Net Getiri</div>
+              <div class="text-lg font-bold text-emerald-400" id="calcPerKmOut">0 ₺/km</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">Ton Başı Navlun</div>
+              <div class="text-lg font-bold text-sky-400" id="calcPerTonOut">0 ₺/ton</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-lg">
+    <button data-view="driver" class="bottom-nav-item active flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500 min-w-[60px]">
+      <span class="bnav-pill px-3 py-1 rounded-full"><i data-lucide="radio" class="w-4 h-4"></i></span>
+      <span>Sıra</span>
+    </button>
+    <button data-view="queue" class="bottom-nav-item flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500 min-w-[60px]">
+      <span class="bnav-pill px-3 py-1 rounded-full"><i data-lucide="list-ordered" class="w-4 h-4"></i></span>
+      <span>Filo</span>
+    </button>
+    <button data-view="loads" class="bottom-nav-item flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500 min-w-[60px]">
+      <span class="bnav-pill px-3 py-1 rounded-full"><i data-lucide="package-check" class="w-4 h-4"></i></span>
+      <span>Yükler</span>
+    </button>
+    <button data-view="dashboard" class="bottom-nav-item flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500 min-w-[60px]">
+      <span class="bnav-pill px-3 py-1 rounded-full"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
+      <span>Özet</span>
+    </button>
+    <button data-view="members" class="bottom-nav-item flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500 min-w-[60px]">
+      <span class="bnav-pill px-3 py-1 rounded-full"><i data-lucide="users" class="w-4 h-4"></i></span>
+      <span>Ortaklar</span>
+    </button>
+  </nav>
+  </div>
+
+  <!-- MODAL: Ana Ekrana Ekle (Mobil Uygulama Kurulumu) -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Telefona Uygulama Olarak Ekle</h3>
+        <button onclick="closeModal('installModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-600">
+        <p>Şoförler ve yönetim bu ekranı uygulama mağazasına gerek olmadan telefon ana ekranına simge olarak ekleyebilir:</p>
+        <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs">
+          <div><strong>Android (Chrome):</strong> Sağ üstteki <strong>⋮</strong> menüsüne dokunun → <strong>"Ana ekrana ekle"</strong> seçin.</div>
+          <div><strong>iPhone (Safari):</strong> Alt ortadaki <strong>Paylaş (↑)</strong> simgesine dokunun → <strong>"Ana Ekrana Ekle"</strong> seçin.</div>
+        </div>
+      </div>
+      <button onclick="closeModal('installModal')" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold">Anladım</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Şoförlere Mobil Bağlantı Gönder -->
+  <div id="driverLinkModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Şoförlere Mobil Bağlantı Ver</h3>
+        <button onclick="closeModal('driverLinkModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600">
+        <p>Uygulamayı ücretsiz bir web adresine (ör. Netlify Drop / Vercel) yükledikten sonra şoförlere aşağıdaki <strong>?mod=sofor</strong> uzantılı bağlantıyı gönderebilirsiniz. Bu linkle giren şoför doğrudan sadece <strong>Sıra Kimde?</strong> ekranını görür:</p>
+        <div class="bg-slate-100 rounded-xl p-3 font-mono text-[11px] text-slate-800 break-all" id="driverShareUrlPreview">https://cool-stroopwafel-3132d7.netlify.app/?mod=sofor</div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-800">
+          <strong>Hızlı Yayınlama:</strong> Bu HTML dosyasını indirip <strong>app.netlify.com/drop</strong> adresine sürükleyip bırakarak 1 dakikada canlı link alabilirsiniz.
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button id="copyDriverInviteBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>WhatsApp Davet Mesajını Kopyala</span>
+        </button>
+        <button onclick="closeModal('driverLinkModal')" class="py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Canlı Senkronizasyon (Firebase) -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Canlı Çoklu Cihaz Senkronizasyonu</h3>
+        <button onclick="closeModal('syncModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600">
+        <p>Yönetim ve tüm şoförlerin telefonlarında aynı canlı sırayı anlık görmek için ücretsiz bir <strong>Firebase Realtime Database</strong> adresi bağlayabilirsiniz:</p>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+          <div><strong>1.</strong> <code>console.firebase.google.com</code> adresinden ücretsiz proje açın.</div>
+          <div><strong>2.</strong> <strong>Build → Realtime Database</strong> oluşturun (Test modunda başlatın).</div>
+          <div><strong>3.</strong> Verilen <code>https://...firebaseio.com</code> adresini aşağıya yapıştırın.</div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Firebase Realtime Database URL</label>
+          <input id="firebaseUrlInput" type="url" placeholder="https://ornek-proje-default-rtdb.europe-west1.firebasedatabase.app" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div id="syncStatusBox" class="text-xs font-medium text-slate-500">Durum: Şu an yalnızca bu cihazda (Yerel Mod) çalışıyor.</div>
+      </div>
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button id="saveSyncBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Bağlan ve Kaydet</button>
+        <button id="pushNowBtn" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Veriyi Buluta Gönder</button>
+        <button id="disconnectSyncBtn" class="py-2.5 px-3 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold">Yerel Moda Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Yeni Yük Ekle -->
+  <div id="newLoadModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Yeni Sal Dorse Yük Kaydı</h3>
+        <button onclick="closeModal('newLoadModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="newLoadForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Gönderici Firma</label>
+            <input required name="company" type="text" placeholder="Örn: Bandırma Çelik A.Ş." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Yük Cinsi</label>
+            <select name="cargoType" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white">
+              <option value="Demir-Çelik / Profil">Demir-Çelik / Profil</option>
+              <option value="Konteyner">Konteyner</option>
+              <option value="Paletli Sanayi Yükü">Paletli Sanayi Yükü</option>
+              <option value="İnşaat / Kereste">İnşaat / Kereste</option>
+              <option value="İş Makinesi / Proje">İş Makinesi / Proje</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Yükleme Noktası</label>
+            <input required name="origin" type="text" value="Bandırma Limanı" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Varış Noktası</label>
+            <input required name="destination" type="text" placeholder="Örn: Gebze OSB" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tonaj (Ton)</label>
+            <input required name="tonnage" type="number" min="1" max="45" value="24" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Navlun Tutarı (₺)</label>
+            <input required name="price" type="number" min="1000" step="500" value="24000" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">İstenen Sal Dorse Tipi</label>
+          <select name="trailerReq" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white">
+            <option value="13.60 Açık Sal">13.60 Açık Sal</option>
+            <option value="Konteyner Kilitli Sal">Konteyner Kilitli Sal</option>
+            <option value="Havuzlu / Rulo Sac Sal">Havuzlu / Rulo Sac Sal</option>
+            <option value="Uzamalı Sal Dorse">Uzamalı Sal Dorse</option>
+          </select>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('newLoadModal')" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">İptal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold">Yükü Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Yeni Araç / Ortak Ekle -->
+  <div id="newVehicleModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Yeni Kooperatif Aracı &amp; Ortak Ekle</h3>
+        <button onclick="closeModal('newVehicleModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="newVehicleForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Çekici Plakası</label>
+            <input required name="plate" type="text" placeholder="10 BND 456" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Dorse Plakası</label>
+            <input required name="trailerPlate" type="text" placeholder="10 BND 457" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ortak / Şoför Adı</label>
+            <input required name="driver" type="text" placeholder="Örn: Ahmet Yılmaz" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon</label>
+            <input required name="phone" type="text" placeholder="0532 000 00 00" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Sal Dorse Tipi</label>
+            <select name="trailerType" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white">
+              <option value="13.60 Açık Sal">13.60 Açık Sal</option>
+              <option value="Konteyner Kilitli Sal">Konteyner Kilitli Sal</option>
+              <option value="Havuzlu / Rulo Sac Sal">Havuzlu / Rulo Sac Sal</option>
+              <option value="Uzamalı Sal Dorse">Uzamalı Sal Dorse</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kapasite (Ton)</label>
+            <input required name="capacity" type="number" min="20" max="45" value="28" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('newVehicleModal')" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">İptal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Sıraya Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Araç Ata -->
+  <div id="assignModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Yüke Araç Ata</h3>
+        <button onclick="closeModal('assignModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="assignLoadInfo" class="bg-slate-50 rounded-xl p-3 text-xs space-y-1 text-slate-600"></div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Sıradaki Uygun Araçlar</label>
+        <select id="assignVehicleSelect" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"></select>
+      </div>
+      <div class="pt-2 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('assignModal')" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">İptal</button>
+        <button id="confirmAssignBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Seferi Başlat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transition-all">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">İşlem tamamlandı</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bandirma_sal_dorse_koop_v1';
+    const SYNC_URL_KEY = 'bandirma_sal_dorse_firebase_url';
+    // İsterseniz Netlify'a yüklemeden önce sabit Firebase adresinizi buraya yazabilirsiniz:
+    const DEFAULT_FIREBASE_URL = 'https://bandirmataskoop-default-rtdb.europe-west1.firebasedatabase.app';
+
+    const DEFAULT_STATE = {
+      vehicles: [
+        { id: 'v1', queueNo: 1, plate: '10 BND 104', trailerPlate: '10 BND 804', driver: 'Mustafa Demir', phone: '0532 412 10 10', trailerType: '13.60 Açık Sal', capacity: 28, status: 'Sırada', lastTrip: '29.11.2026', tripsMonth: 9, revenueMonth: 184000, duesPaid: true },
+        { id: 'v2', queueNo: 2, plate: '10 BND 218', trailerPlate: '10 BND 818', driver: 'Hasan Kaya', phone: '0533 618 22 45', trailerType: 'Konteyner Kilitli Sal', capacity: 30, status: 'Sırada', lastTrip: '30.11.2026', tripsMonth: 8, revenueMonth: 162500, duesPaid: true },
+        { id: 'v3', queueNo: 3, plate: '10 BND 342', trailerPlate: '10 BND 942', driver: 'İbrahim Çelik', phone: '0535 790 11 34', trailerType: 'Havuzlu / Rulo Sac Sal', capacity: 32, status: 'Sırada', lastTrip: '30.11.2026', tripsMonth: 11, revenueMonth: 238000, duesPaid: true },
+        { id: 'v4', queueNo: 4, plate: '10 BND 409', trailerPlate: '10 BND 709', driver: 'Ramazan Aydın', phone: '0542 331 87 19', trailerType: '13.60 Açık Sal', capacity: 27, status: 'Sırada', lastTrip: '01.12.2026', tripsMonth: 7, revenueMonth: 141000, duesPaid: false },
+        { id: 'v5', queueNo: 5, plate: '10 BND 515', trailerPlate: '10 BND 815', driver: 'Serkan Yıldız', phone: '0536 204 55 90', trailerType: 'Uzamalı Sal Dorse', capacity: 34, status: 'Sırada', lastTrip: '01.12.2026', tripsMonth: 6, revenueMonth: 175000, duesPaid: true },
+        { id: 'v6', queueNo: null, plate: '10 BND 129', trailerPlate: '10 BND 729', driver: 'Kemal Öztürk', phone: '0532 885 14 23', trailerType: '13.60 Açık Sal', capacity: 28, status: 'Yolda', lastTrip: '02.12.2026', tripsMonth: 10, revenueMonth: 205000, duesPaid: true },
+        { id: 'v7', queueNo: null, plate: '10 BND 601', trailerPlate: '10 BND 901', driver: 'Yusuf Arslan', phone: '0537 441 62 08', trailerType: 'Konteyner Kilitli Sal', capacity: 30, status: 'Yolda', lastTrip: '02.12.2026', tripsMonth: 8, revenueMonth: 169000, duesPaid: false },
+        { id: 'v8', queueNo: null, plate: '10 BND 377', trailerPlate: '10 BND 877', driver: 'Mehmet Şahin', phone: '0544 912 33 71', trailerType: '13.60 Açık Sal', capacity: 28, status: 'Bakımda', lastTrip: '26.11.2026', tripsMonth: 5, revenueMonth: 98000, duesPaid: true }
+      ],
+      loads: [
+        { id: 'l1', company: 'Marmara Demir Çelik', cargoType: 'Demir-Çelik / Profil', origin: 'Bandırma Limanı', destination: 'Gebze OSB', tonnage: 26, price: 28500, trailerReq: '13.60 Açık Sal', status: 'Bekliyor', assignedVehicleId: null, createdAt: '02.12.2026 08:30' },
+        { id: 'l2', company: 'Ege Konteyner Lojistik', cargoType: 'Konteyner', origin: 'Bandırma Çelebi Limanı', destination: 'Bursa Nilüfer OSB', tonnage: 24, price: 16500, trailerReq: 'Konteyner Kilitli Sal', status: 'Bekliyor', assignedVehicleId: null, createdAt: '02.12.2026 09:15' },
+        { id: 'l3', company: 'Borçelik Sanayi', cargoType: 'Demir-Çelik / Profil', origin: 'Bandırma Limanı', destination: 'Gemlik Serbest Bölge', tonnage: 28, price: 19000, trailerReq: 'Havuzlu / Rulo Sac Sal', status: 'Bekliyor', assignedVehicleId: null, createdAt: '02.12.2026 09:40' },
+        { id: 'l4', company: 'Karesi Yapı Malzemeleri', cargoType: 'İnşaat / Kereste', origin: 'Bandırma OSB', destination: 'İzmir Aliağa', tonnage: 25, price: 27000, trailerReq: '13.60 Açık Sal', status: 'Yolda', assignedVehicleId: 'v6', createdAt: '01.12.2026 16:20' },
+        { id: 'l5', company: 'Güney Marmara Liman İşl.', cargoType: 'Konteyner', origin: 'Bandırma Limanı', destination: 'Tekirdağ Asyaport', tonnage: 27, price: 32000, trailerReq: 'Konteyner Kilitli Sal', status: 'Yolda', assignedVehicleId: 'v7', createdAt: '02.12.2026 06:45' },
+        { id: 'l6', company: 'Trakya Metal', cargoType: 'Paletli Sanayi Yükü', origin: 'Bandırma Limanı', destination: 'Çorlu OSB', tonnage: 23, price: 29500, trailerReq: '13.60 Açık Sal', status: 'Teslim Edildi', assignedVehicleId: 'v1', createdAt: '29.11.2026 11:00' }
+      ],
+      filters: {
+        queueStatus: 'Tümü',
+        trailerType: 'Tümü',
+        queueSearch: '',
+        loadStatus: 'Tümü',
+        loadSearch: '',
+        memberSearch: ''
+      },
+      activeView: 'driver',
+      userRole: 'admin',
+      selectedDriverPlate: '',
+      assigningLoadId: null
+    };
+
+    let state = loadState();
+    let tonnageChartInstance = null;
+    let cargoTypeChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            filters: { ...DEFAULT_STATE.filters, ...(parsed.filters || {}) }
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function getFirebaseUrl() {
+      try {
+        const saved = localStorage.getItem(SYNC_URL_KEY);
+        if (saved !== null) return saved.trim().replace(/\/+$/, '');
+      } catch (e) {}
+      return DEFAULT_FIREBASE_URL.trim().replace(/\/+$/, '');
+    }
+
+    function updateSyncBadge(status, text) {
+      const dot = document.getElementById('syncDot');
+      const lbl = document.getElementById('syncLabel');
+      const box = document.getElementById('syncStatusBox');
+      if (!dot || !lbl) return;
+      if (status === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        lbl.textContent = 'Canlı Senkron';
+        if (box) box.textContent = text || 'Durum: Bulut veritabanına bağlı (4 sn aralıkla güncelleniyor).';
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        lbl.textContent = 'Bağlantı Hatası';
+        if (box) box.textContent = text || 'Durum: Veritabanına ulaşılamadı, yerel veri kullanılıyor.';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        lbl.textContent = 'Yerel Mod';
+        if (box) box.textContent = text || 'Durum: Şu an yalnızca bu cihazda (Yerel Mod) çalışıyor.';
+      }
+    }
+
+    async function pushToCloud() {
+      const baseUrl = getFirebaseUrl();
+      if (!baseUrl) return;
+      try {
+        const payload = { vehicles: state.vehicles, loads: state.loads, updatedAt: Date.now() };
+        const res = await fetch(baseUrl + '/kooperatif.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateSyncBadge('connected');
+      } catch (e) {
+        updateSyncBadge('error', 'Durum: Buluta yazma hatası — ' + e.message);
+      }
+    }
+
+    async function pullFromCloud() {
+      const baseUrl = getFirebaseUrl();
+      if (!baseUrl) {
+        updateSyncBadge('local');
+        return;
+      }
+      try {
+        const res = await fetch(baseUrl + '/kooperatif.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data === null) {
+          await pushToCloud();
+        } else if (data && Array.isArray(data.vehicles)) {
+          state.vehicles = data.vehicles;
+          state.loads = Array.isArray(data.loads) ? data.loads : [];
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderAll();
+        }
+        updateSyncBadge('connected');
+      } catch (e) {
+        updateSyncBadge('error', 'Durum: Buluttan okuma hatası — ' + e.message);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      pushToCloud();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function telHref(phone) {
+      const digits = String(phone || '').replace(/\D+/g, '');
+      return digits ? 'tel:' + digits : '#';
+    }
+
+    function formatTRY(val) {
+      return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(val || 0);
+    }
+
+    function getNextQueueNumber() {
+      const nums = state.vehicles.filter(v => v.status === 'Sırada' && v.queueNo != null).map(v => v.queueNo);
+      return nums.length ? Math.max(...nums) + 1 : 1;
+    }
+
+    function reindexQueue() {
+      const queued = state.vehicles
+        .filter(v => v.status === 'Sırada')
+        .sort((a, b) => (a.queueNo || 9999) - (b.queueNo || 9999));
+      queued.forEach((v, idx) => { v.queueNo = idx + 1; });
+      state.vehicles.filter(v => v.status !== 'Sırada').forEach(v => { v.queueNo = null; });
+    }
+
+    // View Navigation
+    const VIEW_META = {
+      driver: { title: 'Sıra Kimde? — Tek Tıkla Takip', subtitle: 'Şoförler ve yönetim için anlık sıra, plaka sorgulama ve garaj panosu' },
+      dashboard: { title: 'Genel Bakış', subtitle: 'Bandırma Limanı ve Marmara hattı sal dorse operasyon özeti' },
+      queue: { title: 'Araç Sırası & Filo', subtitle: 'Adil yük dağıtımı için sal dorse sıra cetveli ve araç durumları' },
+      loads: { title: 'Yük & Sefer Takibi', subtitle: 'Bekleyen yük talepleri, aktif seferler ve teslimat yönetimi' },
+      members: { title: 'Ortaklar & Aidat', subtitle: 'Kooperatif ortakları, aylık aidat ve navlun hak edişleri' },
+      calculator: { title: 'Navlun Hesaplayıcı', subtitle: 'Mesafe, mazot, geçiş ve komisyon bazlı net sefer kârı analizi' }
+    };
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      const meta = VIEW_META[viewName] || VIEW_META.dashboard;
+      document.getElementById('pageTitle').textContent = meta.title;
+      document.getElementById('pageSubtitle').textContent = meta.subtitle;
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('hidden');
+      }
+
+      renderAll();
+    }
+
+    // Render Functions
+    function renderKPIs() {
+      const inQueue = state.vehicles.filter(v => v.status === 'Sırada').length;
+      const onRoad = state.vehicles.filter(v => v.status === 'Yolda').length;
+      const pendingLoads = state.loads.filter(l => l.status === 'Bekliyor').length;
+      const totalTon = state.loads.reduce((acc, l) => acc + (Number(l.tonnage) || 0), 0);
+      const totalRev = state.vehicles.reduce((acc, v) => acc + (Number(v.revenueMonth) || 0), 0);
+
+      const cards = [
+        { label: 'Sırada Bekleyen Araç', value: inQueue + ' Araç', sub: 'Toplam ' + state.vehicles.length + ' kayıtlı çekici', icon: 'list-ordered', color: 'sky' },
+        { label: 'Aktif Seferdeki Araç', value: onRoad + ' Seferde', sub: pendingLoads + ' yük araç bekliyor', icon: 'navigation', color: 'emerald' },
+        { label: 'Kayıtlı Yük Tonajı', value: totalTon + ' Ton', sub: state.loads.length + ' aktif/tamamlanan kayıt', icon: 'weight', color: 'amber' },
+        { label: 'Aylık Toplam Navlun', value: formatTRY(totalRev), sub: 'Kooperatif komisyon öncesi', icon: 'banknote', color: 'indigo' }
+      ];
+
+      const colorMap = {
+        sky: 'bg-sky-50 text-sky-600',
+        emerald: 'bg-emerald-50 text-emerald-600',
+        amber: 'bg-amber-50 text-amber-600',
+        indigo: 'bg-indigo-50 text-indigo-600'
+      };
+
+      document.getElementById('kpiGrid').innerHTML = cards.map(c => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <div class="text-xs font-medium text-slate-500">${c.label}</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">${c.value}</div>
+            <div class="text-xs text-slate-400 mt-1">${c.sub}</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl ${colorMap[c.color]} flex items-center justify-center shrink-0">
+            <i data-lucide="${c.icon}" class="w-5 h-5"></i>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCharts() {
+      const ctx1 = document.getElementById('tonnageChart');
+      const ctx2 = document.getElementById('cargoTypeChart');
+      if (!ctx1 || !ctx2 || typeof Chart === 'undefined') return;
+
+      if (tonnageChartInstance) tonnageChartInstance.destroy();
+      tonnageChartInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık (Güncel)'],
+          datasets: [
+            {
+              label: 'Taşınan Tonaj (Ton)',
+              data: [4120, 4480, 4310, 4890, 5120, 1850 + state.loads.reduce((a, b) => a + Number(b.tonnage), 0)],
+              backgroundColor: '#0284c7',
+              borderRadius: 6
+            },
+            {
+              label: 'Sefer Sayısı',
+              data: [152, 166, 159, 181, 190, 66 + state.loads.length],
+              backgroundColor: '#94a3b8',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      const typeCounts = {};
+      state.loads.forEach(l => {
+        typeCounts[l.cargoType] = (typeCounts[l.cargoType] || 0) + 1;
+      });
+      if (cargoTypeChartInstance) cargoTypeChartInstance.destroy();
+      cargoTypeChartInstance = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(typeCounts),
+          datasets: [{
+            data: Object.values(typeCounts),
+            backgroundColor: ['#0284c7', '#10b981', '#f59e0b', '#6366f1', '#ec4899'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function renderDashboardLists() {
+      const queued = state.vehicles
+        .filter(v => v.status === 'Sırada')
+        .sort((a, b) => a.queueNo - b.queueNo)
+        .slice(0, 5);
+
+      document.getElementById('dashboardQueueList').innerHTML = queued.length
+        ? queued.map(v => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center">#${v.queueNo}</span>
+              <div>
+                <div class="font-semibold text-sm text-slate-900">${v.plate} <span class="text-xs font-normal text-slate-500">(${v.driver})</span></div>
+                <div class="text-xs text-slate-500">${v.trailerType} • ${v.capacity} Ton</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sırada</span>
+          </div>
+        `).join('')
+        : '<div class="text-sm text-slate-400 py-4 text-center">Sırada bekleyen araç yok.</div>';
+
+      const activeLoads = state.loads.filter(l => l.status !== 'Teslim Edildi').slice(0, 5);
+      document.getElementById('dashboardLoadsList').innerHTML = activeLoads.length
+        ? activeLoads.map(l => {
+          const badge = l.status === 'Bekliyor'
+            ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">Araç Bekliyor</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-700">Yolda</span>';
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-sm text-slate-900 truncate">${l.origin} → ${l.destination}</div>
+                <div class="text-xs text-slate-500 truncate">${l.company} • ${l.cargoType} (${l.tonnage} t)</div>
+              </div>
+              <div class="text-right shrink-0 space-y-1">
+                ${badge}
+                <div class="text-xs font-bold text-slate-700">${formatTRY(l.price)}</div>
+              </div>
+            </div>
+          `;
+        }).join('')
+        : '<div class="text-sm text-slate-400 py-4 text-center">Aktif yük kaydı bulunmuyor.</div>';
+    }
+
+    function renderQueueTable() {
+      const q = state.filters.queueSearch.toLowerCase().trim();
+      const filtered = state.vehicles
+        .filter(v => state.filters.queueStatus === 'Tümü' || v.status === state.filters.queueStatus)
+        .filter(v => state.filters.trailerType === 'Tümü' || v.trailerType === state.filters.trailerType)
+        .filter(v => !q || v.plate.toLowerCase().includes(q) || v.driver.toLowerCase().includes(q) || v.trailerPlate.toLowerCase().includes(q))
+        .sort((a, b) => {
+          if (a.status === 'Sırada' && b.status !== 'Sırada') return -1;
+          if (a.status !== 'Sırada' && b.status === 'Sırada') return 1;
+          return (a.queueNo || 999) - (b.queueNo || 999);
+        });
+
+      const statusBadge = s => {
+        if (s === 'Sırada') return '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Sırada</span>';
+        if (s === 'Yolda') return '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700">Yolda</span>';
+        return '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Bakımda</span>';
+      };
+
+      document.getElementById('queueTableBody').innerHTML = filtered.length
+        ? filtered.map(v => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-bold text-slate-900">
+              ${v.queueNo ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white text-xs">#${v.queueNo}</span>` : '<span class="text-slate-400 text-xs">—</span>'}
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${v.plate}</div>
+              <div class="text-xs text-slate-400">Dorse: ${v.trailerPlate}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-medium text-slate-800">${v.driver}</div>
+              <div class="text-xs text-slate-400">${v.phone}</div>
+            </td>
+            <td class="py-3 px-4 text-xs font-medium text-slate-700">${v.trailerType}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${v.capacity} Ton</td>
+            <td class="py-3 px-4">${statusBadge(v.status)}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${v.lastTrip}</td>
+            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+              <a href="${telHref(v.phone)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"><i data-lucide="phone" class="w-3 h-3"></i> Ara</a>
+              ${v.status === 'Sırada' ? `<button onclick="moveQueue('${v.id}', -1)" title="Sırada Yukarı Al" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">↑</button><button onclick="moveQueue('${v.id}', 1)" title="Sırada Aşağı Al" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">↓</button>` : ''}
+              ${v.status !== 'Sırada' ? `<button onclick="setVehicleStatus('${v.id}', 'Sırada')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold">Sıraya Al</button>` : ''}
+              ${v.status !== 'Bakımda' ? `<button onclick="setVehicleStatus('${v.id}', 'Bakımda')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold">Bakıma Al</button>` : ''}
+            </td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="8" class="py-8 text-center text-sm text-slate-400">Filtreye uygun araç bulunamadı.</td></tr>`;
+
+      const qMobile = document.getElementById('queueMobileCards');
+      if (qMobile) {
+        qMobile.innerHTML = filtered.length ? filtered.map(v => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg ${v.queueNo ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500'} text-xs font-bold flex items-center justify-center">${v.queueNo ? '#' + v.queueNo : '—'}</span>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">${v.plate}</div>
+                  <div class="text-xs text-slate-500">${v.driver} • ${v.trailerType}</div>
+                </div>
+              </div>
+              ${statusBadge(v.status)}
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+              <span class="text-slate-500">${v.capacity} Ton • Son: ${v.lastTrip}</span>
+              <div class="flex items-center gap-1">
+                <a href="${telHref(v.phone)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold"><i data-lucide="phone" class="w-3 h-3"></i> Ara</a>
+                ${v.status === 'Sırada' ? `<button onclick="moveQueue('${v.id}', -1)" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">↑</button><button onclick="moveQueue('${v.id}', 1)" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">↓</button>` : ''}
+                ${v.status !== 'Sırada' ? `<button onclick="setVehicleStatus('${v.id}', 'Sırada')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">Sıraya Al</button>` : ''}
+                ${v.status !== 'Bakımda' ? `<button onclick="setVehicleStatus('${v.id}', 'Bakımda')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-semibold">Bakım</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('') : '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-400">Filtreye uygun araç bulunamadı.</div>';
+      }
+    }
+
+    function renderLoadsGrid() {
+      const q = state.filters.loadSearch.toLowerCase().trim();
+      const filtered = state.loads
+        .filter(l => state.filters.loadStatus === 'Tümü' || l.status === state.filters.loadStatus)
+        .filter(l => !q || l.company.toLowerCase().includes(q) || l.origin.toLowerCase().includes(q) || l.destination.toLowerCase().includes(q) || l.cargoType.toLowerCase().includes(q));
+
+      document.getElementById('loadsCardsGrid').innerHTML = filtered.length
+        ? filtered.map(l => {
+          const vehicle = state.vehicles.find(v => v.id === l.assignedVehicleId);
+          let statusHtml = '';
+          let actionHtml = '';
+          if (l.status === 'Bekliyor') {
+            statusHtml = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Araç Bekliyor</span>';
+            actionHtml = `<button onclick="openAssignModal('${l.id}')" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">Sıradan Araç Ata</button>`;
+          } else if (l.status === 'Yolda') {
+            statusHtml = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700">Yolda</span>';
+            actionHtml = `<button onclick="completeLoad('${l.id}')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Teslim Edildi İşaretle</button>`;
+          } else {
+            statusHtml = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Teslim Edildi</span>';
+            actionHtml = `<div class="text-center text-xs text-slate-400 py-1.5">Sefer tamamlandı</div>`;
+          }
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs text-slate-400">${l.createdAt}</div>
+                    <h4 class="font-bold text-slate-900 mt-0.5">${l.company}</h4>
+                  </div>
+                  ${statusHtml}
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3 text-xs space-y-1.5">
+                  <div class="flex items-center gap-2 font-semibold text-slate-800">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+                    <span>${l.origin} → ${l.destination}</span>
+                  </div>
+                  <div class="text-slate-600">Yük: <strong>${l.cargoType}</strong> • ${l.tonnage} Ton</div>
+                  <div class="text-slate-500">İstenen Dorse: ${l.trailerReq}</div>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs text-slate-500">${vehicle ? `Atanan: <strong>${vehicle.plate}</strong> (${vehicle.driver})` : 'Henüz araç atanmadı'}</span>
+                  <span class="text-base font-bold text-slate-900">${formatTRY(l.price)}</span>
+                </div>
+              </div>
+              <div>${actionHtml}</div>
+            </div>
+          `;
+        }).join('')
+        : '<div class="col-span-full py-10 text-center text-sm text-slate-400 bg-white rounded-2xl border border-slate-200">Kriterlere uygun yük kaydı bulunamadı.</div>';
+    }
+
+    function renderMembers() {
+      const paidCount = state.vehicles.filter(v => v.duesPaid).length;
+      const unpaidCount = state.vehicles.length - paidCount;
+      const totalDues = paidCount * 2500;
+
+      document.getElementById('memberSummaryCards').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Toplam Ortak Sayısı</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">${state.vehicles.length} Ortak</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Tahsil Edilen Aidat (Aralık)</div>
+          <div class="text-2xl font-bold text-emerald-600 mt-1">${formatTRY(totalDues)}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Bekleyen Aidat</div>
+          <div class="text-2xl font-bold text-rose-600 mt-1">${unpaidCount} Ortak (${formatTRY(unpaidCount * 2500)})</div>
+        </div>
+      `;
+
+      const q = state.filters.memberSearch.toLowerCase().trim();
+      const filtered = state.vehicles.filter(v => !q || v.driver.toLowerCase().includes(q) || v.plate.toLowerCase().includes(q));
+
+      document.getElementById('membersTableBody').innerHTML = filtered.map(v => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 font-semibold text-slate-900">${v.driver}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${v.phone}</td>
+          <td class="py-3 px-4 text-xs font-medium text-slate-800">${v.plate}</td>
+          <td class="py-3 px-4 text-xs text-slate-700">${v.tripsMonth} Sefer</td>
+          <td class="py-3 px-4 font-semibold text-slate-900">${formatTRY(v.revenueMonth)}</td>
+          <td class="py-3 px-4">
+            ${v.duesPaid
+              ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Ödendi</span>'
+              : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">Ödenmedi</span>'}
+          </td>
+          <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+            <a href="${telHref(v.phone)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"><i data-lucide="phone" class="w-3 h-3"></i> Ara</a>
+            <button onclick="toggleDues('${v.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold ${v.duesPaid ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+              ${v.duesPaid ? 'Geri Al' : 'Ödendi İşaretle'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      const mMobile = document.getElementById('membersMobileCards');
+      if (mMobile) {
+        mMobile.innerHTML = filtered.map(v => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-slate-900 text-sm">${v.driver}</div>
+              <div class="text-xs text-slate-500">${v.plate} • ${v.tripsMonth} Sefer • ${formatTRY(v.revenueMonth)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="${telHref(v.phone)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Ara</a>
+              <button onclick="toggleDues('${v.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 ${v.duesPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${v.duesPaid ? 'Aidat Ödendi' : 'Ödendi İşaretle'}
+            </button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function updateCalculator() {
+      const km = Math.max(1, Number(document.getElementById('calcKm').value) || 0);
+      const ton = Math.max(1, Number(document.getElementById('calcTon').value) || 1);
+      const freight = Number(document.getElementById('calcFreight').value) || 0;
+      const fuelPrice = Number(document.getElementById('calcFuelPrice').value) || 0;
+      const consumption = Number(document.getElementById('calcConsumption').value) || 0;
+      const toll = Number(document.getElementById('calcToll').value) || 0;
+      const commPct = Number(document.getElementById('calcComm').value) || 0;
+      const driverCost = Number(document.getElementById('calcDriverCost').value) || 0;
+
+      const fuelCost = (km / 100) * consumption * fuelPrice;
+      const commCost = freight * (commPct / 100);
+      const otherCost = toll + driverCost;
+      const totalExpense = fuelCost + commCost + otherCost;
+      const netProfit = freight - totalExpense;
+
+      document.getElementById('calcFuelCostOut').textContent = formatTRY(fuelCost);
+      document.getElementById('calcCommOut').textContent = formatTRY(commCost);
+      document.getElementById('calcOtherOut').textContent = formatTRY(otherCost);
+      document.getElementById('calcTotalExpenseOut').textContent = formatTRY(totalExpense);
+      document.getElementById('calcNetProfit').textContent = formatTRY(netProfit);
+      document.getElementById('calcNetProfit').className = 'text-2xl font-bold mt-1 ' + (netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400');
+      document.getElementById('calcPerKmOut').textContent = (netProfit / km).toFixed(1) + ' ₺/km';
+      document.getElementById('calcPerTonOut').textContent = Math.round(freight / ton) + ' ₺/ton';
+    }
+
+    function moveQueue(id, delta) {
+      const queued = state.vehicles
+        .filter(v => v.status === 'Sırada')
+        .sort((a, b) => a.queueNo - b.queueNo);
+      const idx = queued.findIndex(v => v.id === id);
+      const targetIdx = idx + delta;
+      if (idx === -1 || targetIdx < 0 || targetIdx >= queued.length) return;
+      const temp = queued[idx].queueNo;
+      queued[idx].queueNo = queued[targetIdx].queueNo;
+      queued[targetIdx].queueNo = temp;
+      reindexQueue();
+      saveState();
+      renderAll();
+      showToast(`${queued[idx].plate} sırası güncellendi.`);
+    }
+
+    function sendFirstInQueueOnTrip() {
+      const first = state.vehicles.filter(v => v.status === 'Sırada').sort((a, b) => a.queueNo - b.queueNo)[0];
+      if (!first) return;
+      first.status = 'Yolda';
+      first.lastTrip = new Date().toLocaleDateString('tr-TR');
+      reindexQueue();
+      saveState();
+      renderAll();
+      showToast(`${first.plate} (#1) tek tıkla yola çıkarıldı!`);
+    }
+
+    function copyQueueToWhatsapp() {
+      const queued = state.vehicles.filter(v => v.status === 'Sırada').sort((a, b) => a.queueNo - b.queueNo);
+      const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      const lines = [
+        `🚛 *BANDIRMA SAL DORSE KOOP. SIRA LİSTESİ* (${nowStr})`,
+        queued.length ? queued.map(v => `${v.queueNo}. ${v.plate} - ${v.driver} (${v.trailerType})`).join('\n') : 'Sırada bekleyen araç yok.'
+      ];
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Sıra listesi WhatsApp için kopyalandı!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Sıra listesi panoya kopyalandı!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function setUserRole(role) {
+      state.userRole = role;
+      const isDriver = role === 'driver';
+      document.getElementById('roleDriverBtn').className = isDriver
+        ? 'px-3 py-1.5 rounded-lg transition bg-white text-slate-900 shadow-xs'
+        : 'px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900';
+      document.getElementById('roleAdminBtn').className = !isDriver
+        ? 'px-3 py-1.5 rounded-lg transition bg-white text-slate-900 shadow-xs'
+        : 'px-3 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900';
+
+      document.getElementById('openNewLoadModalBtn').classList.toggle('hidden', isDriver);
+      document.getElementById('openNewVehicleModalBtn').classList.toggle('hidden', isDriver);
+      document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(btn => {
+        const v = btn.dataset.view;
+        if (v === 'members' || v === 'calculator') btn.classList.toggle('hidden', isDriver);
+      });
+      if (isDriver && (state.activeView === 'members' || state.activeView === 'calculator' || state.activeView === 'dashboard')) {
+        switchView('driver');
+      } else {
+        renderAll();
+      }
+      saveState();
+    }
+
+    function renderDriverView() {
+      const queued = state.vehicles.filter(v => v.status === 'Sırada').sort((a, b) => a.queueNo - b.queueNo);
+      const first = queued[0];
+      const nextTwo = queued.slice(1, 3);
+
+      document.getElementById('quickTurnLabel').textContent = first ? `Sıra #1: ${first.plate}` : 'Sıra Boş';
+      document.getElementById('liveBoardCount').textContent = `${queued.length} araç sırada`;
+
+      const spotEl = document.getElementById('driverSpotlightCard');
+      if (first) {
+        const isAdmin = state.userRole !== 'driver';
+        spotEl.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> ŞU AN SIRA #1'DE
+              </span>
+              <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-3">${first.plate}</h3>
+              <p class="text-sky-300 text-sm mt-1">Dorse: ${first.trailerPlate} • ${first.trailerType} (${first.capacity} Ton)</p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-2xl font-black text-emerald-300">#1</div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-white/10">
+            <div>
+              <div class="text-xs text-slate-400">Şoför / Ortak</div>
+              <div class="text-lg font-bold">${first.driver}</div>
+              <a href="tel:${first.phone.replace(/\s+/g, '')}" class="inline-flex items-center gap-1.5 text-xs text-sky-300 hover:underline mt-0.5">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i> ${first.phone}
+              </a>
+            </div>
+            ${isAdmin ? `<button onclick="sendFirstInQueueOnTrip()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm transition shadow-sm">Tek Tıkla Yola Çıkar →</button>` : `<span class="px-3 py-2 rounded-xl bg-white/10 text-xs font-semibold text-emerald-300">Yükleme İçin Hazır Bekliyor</span>`}
+          </div>
+        `;
+      } else {
+        spotEl.innerHTML = `<div class="py-8 text-center text-slate-300">Şu an sırada bekleyen araç bulunmuyor.</div>`;
+      }
+
+      document.getElementById('driverNextUpList').innerHTML = nextTwo.length
+        ? nextTwo.map(v => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center">#${v.queueNo}</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${v.plate}</div>
+                <div class="text-xs text-slate-500">${v.driver} • ${v.trailerType}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-amber-600">Hazırlık</span>
+              <a href="${telHref(v.phone)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i> Ara
+              </a>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="text-xs text-slate-400 py-4 text-center">2. ve 3. sırada bekleyen araç yok.</div>';
+
+      // Quick plate chips
+      const qVal = (document.getElementById('driverQuickSearch')?.value || '').trim().toLowerCase();
+      document.getElementById('driverPlateChips').innerHTML = state.vehicles.map(v => `
+        <button onclick="selectDriverPlate('${v.plate}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${state.selectedDriverPlate === v.plate ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${v.plate}</button>
+      `).join('');
+
+      const match = qVal
+        ? state.vehicles.find(v => v.plate.toLowerCase().includes(qVal) || v.driver.toLowerCase().includes(qVal))
+        : state.vehicles.find(v => v.plate === state.selectedDriverPlate) || first;
+
+      const resEl = document.getElementById('driverLookupResult');
+      if (match) {
+        if (match.status === 'Sırada') {
+          const ahead = match.queueNo - 1;
+          resEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><strong class="text-slate-900">${match.plate} (${match.driver})</strong> — Şu an <span class="text-emerald-700 font-bold">${match.queueNo}. sıradasınız</span>. ${ahead === 0 ? 'Sıra sizde, yükleme için hazırsınız!' : `Önünüzde <strong>${ahead}</strong> araç var.`}</div><div class="flex items-center gap-2"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">#${match.queueNo} Sırada</span><a href="${telHref(match.phone)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Ara</a></div></div>`;
+        } else {
+          resEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><strong class="text-slate-900">${match.plate} (${match.driver})</strong> — Şu an durumunuz: <strong>${match.status}</strong>.</div><div class="flex items-center gap-2"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700">${match.status}</span><a href="${telHref(match.phone)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Ara</a></div></div>`;
+        }
+      } else {
+        resEl.textContent = 'Aradığınız plaka veya şoför bulunamadı.';
+      }
+
+      document.getElementById('driverLiveBoard').innerHTML = queued.length
+        ? queued.map(v => `
+          <div class="p-3.5 rounded-xl border ${v.queueNo === 1 ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/50'} flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg ${v.queueNo === 1 ? 'bg-emerald-600' : 'bg-slate-900'} text-white text-xs font-bold flex items-center justify-center">#${v.queueNo}</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${v.plate}</div>
+                <div class="text-xs text-slate-500">${v.driver} • ${v.capacity} t</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="${telHref(v.phone)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i> Ara
+              </a>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="col-span-full text-center text-sm text-slate-400 py-4">Sırada araç yok.</div>';
+    }
+
+    function selectDriverPlate(plate) {
+      state.selectedDriverPlate = plate;
+      const inp = document.getElementById('driverQuickSearch');
+      if (inp) inp.value = '';
+      renderDriverView();
+    }
+
+    function renderAll() {
+      renderDriverView();
+      renderKPIs();
+      renderDashboardLists();
+      renderQueueTable();
+      renderLoadsGrid();
+      renderMembers();
+      if (state.activeView === 'dashboard') renderCharts();
+      updateCalculator();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Actions
+    function setVehicleStatus(id, newStatus) {
+      const v = state.vehicles.find(x => x.id === id);
+      if (!v) return;
+      v.status = newStatus;
+      if (newStatus === 'Sırada') v.queueNo = getNextQueueNumber();
+      reindexQueue();
+      saveState();
+      renderAll();
+      showToast(`${v.plate} durumu "${newStatus}" olarak güncellendi.`);
+    }
+
+    function toggleDues(id) {
+      const v = state.vehicles.find(x => x.id === id);
+      if (!v) return;
+      v.duesPaid = !v.duesPaid;
+      saveState();
+      renderAll();
+      showToast(`${v.driver} aidat durumu güncellendi.`);
+    }
+
+    function openAssignModal(loadId) {
+      const load = state.loads.find(l => l.id === loadId);
+      if (!load) return;
+      state.assigningLoadId = loadId;
+
+      document.getElementById('assignLoadInfo').innerHTML = `
+        <div><strong>Firma:</strong> ${load.company}</div>
+        <div><strong>Güzergah:</strong> ${load.origin} → ${load.destination}</div>
+        <div><strong>Yük:</strong> ${load.cargoType} (${load.tonnage} Ton) • <strong>İstenen:</strong> ${load.trailerReq}</div>
+      `;
+
+      const available = state.vehicles
+        .filter(v => v.status === 'Sırada')
+        .sort((a, b) => a.queueNo - b.queueNo);
+
+      const sel = document.getElementById('assignVehicleSelect');
+      if (!available.length) {
+        sel.innerHTML = '<option value="">Sırada uygun araç yok!</option>';
+        document.getElementById('confirmAssignBtn').disabled = true;
+      } else {
+        document.getElementById('confirmAssignBtn').disabled = false;
+        sel.innerHTML = available.map(v =>
+          `<option value="${v.id}">#${v.queueNo} — ${v.plate} (${v.driver} • ${v.trailerType})</option>`
+        ).join('');
+      }
+
+      document.getElementById('assignModal').classList.remove('hidden');
+    }
+
+    function completeLoad(loadId) {
+      const load = state.loads.find(l => l.id === loadId);
+      if (!load) return;
+      load.status = 'Teslim Edildi';
+      const v = state.vehicles.find(x => x.id === load.assignedVehicleId);
+      if (v) {
+        v.status = 'Sırada';
+        v.queueNo = getNextQueueNumber();
+        v.lastTrip = new Date().toLocaleDateString('tr-TR');
+        v.tripsMonth += 1;
+        v.revenueMonth += Number(load.price) || 0;
+      }
+      reindexQueue();
+      saveState();
+      renderAll();
+      showToast(`Sefer teslim edildi ve ${v ? v.plate : 'araç'} sıranın sonuna eklendi.`);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('hidden');
+      });
+
+      document.getElementById('openNewLoadModalBtn').addEventListener('click', () => {
+        document.getElementById('newLoadModal').classList.remove('hidden');
+      });
+
+      document.getElementById('openNewVehicleModalBtn').addEventListener('click', () => {
+        document.getElementById('newVehicleModal').classList.remove('hidden');
+      });
+
+      document.getElementById('newLoadForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const now = new Date();
+        const stamp = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        state.loads.unshift({
+          id: 'l' + Date.now(),
+          company: fd.get('company'),
+          cargoType: fd.get('cargoType'),
+          origin: fd.get('origin'),
+          destination: fd.get('destination'),
+          tonnage: Number(fd.get('tonnage')),
+          price: Number(fd.get('price')),
+          trailerReq: fd.get('trailerReq'),
+          status: 'Bekliyor',
+          assignedVehicleId: null,
+          createdAt: stamp
+        });
+        saveState();
+        e.target.reset();
+        closeModal('newLoadModal');
+        renderAll();
+        showToast('Yeni yük kaydı oluşturuldu.');
+      });
+
+      document.getElementById('newVehicleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.vehicles.push({
+          id: 'v' + Date.now(),
+          queueNo: getNextQueueNumber(),
+          plate: String(fd.get('plate')).toUpperCase(),
+          trailerPlate: String(fd.get('trailerPlate')).toUpperCase(),
+          driver: fd.get('driver'),
+          phone: fd.get('phone'),
+          trailerType: fd.get('trailerType'),
+          capacity: Number(fd.get('capacity')),
+          status: 'Sırada',
+          lastTrip: 'Yeni Kayıt',
+          tripsMonth: 0,
+          revenueMonth: 0,
+          duesPaid: true
+        });
+        reindexQueue();
+        saveState();
+        e.target.reset();
+        closeModal('newVehicleModal');
+        renderAll();
+        showToast('Yeni araç sıraya eklendi.');
+      });
+
+      document.getElementById('confirmAssignBtn').addEventListener('click', () => {
+        const vehicleId = document.getElementById('assignVehicleSelect').value;
+        const load = state.loads.find(l => l.id === state.assigningLoadId);
+        const vehicle = state.vehicles.find(v => v.id === vehicleId);
+        if (!load || !vehicle) return;
+
+        load.status = 'Yolda';
+        load.assignedVehicleId = vehicle.id;
+        vehicle.status = 'Yolda';
+        reindexQueue();
+        saveState();
+        closeModal('assignModal');
+        renderAll();
+        showToast(`${vehicle.plate} araca sefer atandı!`);
+      });
+
+      // Filters
+      document.querySelectorAll('.qfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filters.queueStatus = btn.dataset.qfilter;
+          document.querySelectorAll('.qfilter-btn').forEach(b => {
+            b.className = b === btn
+              ? 'qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white'
+              : 'qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+          renderQueueTable();
+        });
+      });
+
+      document.getElementById('trailerTypeFilter').addEventListener('change', (e) => {
+        state.filters.trailerType = e.target.value;
+        renderQueueTable();
+      });
+
+      document.getElementById('queueSearch').addEventListener('input', (e) => {
+        state.filters.queueSearch = e.target.value;
+        renderQueueTable();
+      });
+
+      document.querySelectorAll('.lfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filters.loadStatus = btn.dataset.lfilter;
+          document.querySelectorAll('.lfilter-btn').forEach(b => {
+            b.className = b === btn
+              ? 'lfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white'
+              : 'lfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+          renderLoadsGrid();
+        });
+      });
+
+      document.getElementById('loadSearch').addEventListener('input', (e) => {
+        state.filters.loadSearch = e.target.value;
+        renderLoadsGrid();
+      });
+
+      document.getElementById('memberSearch').addEventListener('input', (e) => {
+        state.filters.memberSearch = e.target.value;
+        renderMembers();
+      });
+
+      // Calculator inputs
+      ['calcKm', 'calcTon', 'calcFreight', 'calcFuelPrice', 'calcConsumption', 'calcToll', 'calcComm', 'calcDriverCost']
+        .forEach(id => document.getElementById(id).addEventListener('input', updateCalculator));
+
+      document.querySelectorAll('.preset-route-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === 'bursa') {
+            document.getElementById('calcKm').value = 220;
+            document.getElementById('calcFreight').value = 16500;
+            document.getElementById('calcToll').value = 400;
+          } else if (p === 'gebze') {
+            document.getElementById('calcKm').value = 480;
+            document.getElementById('calcFreight').value = 28500;
+            document.getElementById('calcToll').value = 2400;
+          } else if (p === 'izmir') {
+            document.getElementById('calcKm').value = 540;
+            document.getElementById('calcFreight').value = 27000;
+            document.getElementById('calcToll').value = 950;
+          }
+          updateCalculator();
+        });
+      });
+
+      document.getElementById('roleDriverBtn').addEventListener('click', () => setUserRole('driver'));
+      document.getElementById('roleAdminBtn').addEventListener('click', () => setUserRole('admin'));
+      document.getElementById('quickTurnBtn').addEventListener('click', () => switchView('driver'));
+      document.getElementById('openInstallModalBtn').addEventListener('click', () => document.getElementById('installModal').classList.remove('hidden'));
+      document.getElementById('toggleFrameBtn').addEventListener('click', () => {
+        const isPhone = document.body.classList.toggle('phone-preview');
+        document.getElementById('toggleFrameLabel').textContent = isPhone ? 'Geniş Ekran' : 'Telefon Önizleme';
+        renderAll();
+      });
+      document.getElementById('copyQueueWhatsappBtn').addEventListener('click', copyQueueToWhatsapp);
+      document.getElementById('driverQuickSearch').addEventListener('input', renderDriverView);
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+        switchView('dashboard');
+        showToast('Örnek kooperatif verileri sıfırlandı.');
+      });
+
+      function tickClock() {
+        const now = new Date();
+        document.getElementById('clockDisplay').textContent =
+          now.toLocaleDateString('tr-TR') + ' • ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      }
+      tickClock();
+      setInterval(tickClock, 30000);
+
+      document.getElementById('openDriverLinkModalBtn').addEventListener('click', () => {
+        let base = 'https://cool-stroopwafel-3132d7.netlify.app/';
+        if (window.location.href && window.location.href.startsWith('http')) {
+          try {
+            const u = new URL(window.location.href);
+            const cleanHost = u.hostname.replace(/^[a-f0-9]+--(.+\.netlify\.app)$/i, '$1');
+            base = u.protocol + '//' + cleanHost + '/';
+          } catch (e) {
+            base = window.location.href.split('?')[0].split('#')[0];
+          }
+        }
+        document.getElementById('driverShareUrlPreview').textContent = base + '?mod=sofor';
+        document.getElementById('driverLinkModal').classList.remove('hidden');
+      });
+
+      document.getElementById('copyDriverInviteBtn').addEventListener('click', () => {
+        const link = document.getElementById('driverShareUrlPreview').textContent;
+        const msg = `🚛 *S.S. Bandırma Motorlu Taşıyıcılar Kooperatifi*\nSıra takibi artık cepte! Tek tıkla sıranızı görmek için tıklayın:\n${link}\n\n(Açtıktan sonra tarayıcı menüsünden "Ana Ekrana Ekle" diyerek uygulama simgesi yapabilirsiniz. İletişim: Hasret Önder - 0530 977 11 91)`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(() => showToast('Şoför davet mesajı kopyalandı!')).catch(() => fallbackCopy(msg));
+        } else {
+          fallbackCopy(msg);
+        }
+      });
+
+      document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+        state.vehicles = [];
+        state.loads = [];
+        saveState();
+        renderAll();
+        showToast('Örnek kayıtlar temizlendi. Kendi araçlarınızı ekleyebilirsiniz!');
+      });
+
+      document.getElementById('openSyncModalBtn').addEventListener('click', () => {
+        document.getElementById('firebaseUrlInput').value = getFirebaseUrl();
+        document.getElementById('syncModal').classList.remove('hidden');
+      });
+
+      document.getElementById('saveSyncBtn').addEventListener('click', async () => {
+        const url = document.getElementById('firebaseUrlInput').value.trim().replace(/\/+$/, '');
+        if (!url || !url.startsWith('https://')) {
+          showToast('Lütfen geçerli bir https:// Firebase adresi girin.');
+          return;
+        }
+        try { localStorage.setItem(SYNC_URL_KEY, url); } catch (e) {}
+        await pullFromCloud();
+        showToast('Canlı senkronizasyon adresi kaydedildi!');
+      });
+
+      document.getElementById('pushNowBtn').addEventListener('click', async () => {
+        await pushToCloud();
+        showToast('Mevcut filo ve yükler buluta gönderildi!');
+      });
+
+      document.getElementById('disconnectSyncBtn').addEventListener('click', () => {
+        try { localStorage.removeItem(SYNC_URL_KEY); } catch (e) {}
+        document.getElementById('firebaseUrlInput').value = '';
+        updateSyncBadge('local');
+        showToast('Yerel moda geçildi.');
+      });
+
+      if (getFirebaseUrl()) {
+        pullFromCloud();
+      } else {
+        updateSyncBadge('local');
+      }
+      setInterval(() => {
+        if (getFirebaseUrl()) pullFromCloud();
+      }, 4000);
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mod') === 'sofor') {
+        setUserRole('driver');
+        switchView('driver');
+      } else {
+        switchView(state.activeView || 'driver');
+      }
+    });
+  </script>
+</body>
+</html>
